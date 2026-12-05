@@ -40,7 +40,7 @@
 #define HK_SUDOERS_PATH       @"/etc/sudoers.d/hotspot-keeper-pmset"
 #define HK_BOOTGUARD_PLIST    @"/Library/LaunchDaemons/io.github.wangnov.hotspot-keeper.sleepguard.plist"
 #define HK_AMPHETAMINE_BUNDLE @"com.if.Amphetamine"
-#define HK_VERSION            @"1.2.0"
+#define HK_VERSION            @"1.2.1"
 
 // Power guard safety constants
 #define HK_GRACE_MIN_SECONDS       120.0
@@ -63,9 +63,7 @@ static BOOL hkIsChinese(void) {
     return zh;
 }
 
-static NSString *HKStr(NSString *zh, NSString *en) {
-    return hkIsChinese() ? zh : en;
-}
+#define HKStr(zh, en) (hkIsChinese() ? (zh) : (en))
 
 static double hkMonotonicSeconds(void) {
     struct timespec ts;
@@ -101,6 +99,7 @@ static NSString *hkWatchdogPlistPath(void) {
 
 static void (^gOnLogLine)(NSString *line) = nil;
 
+static void HKLog(NSString *fmt, ...) NS_FORMAT_FUNCTION(1, 2);
 static void HKLog(NSString *fmt, ...) {
     va_list args;
     va_start(args, fmt);
@@ -884,7 +883,7 @@ static HKPowerGuard *gPowerGuard = nil;
             if (self.offlineSinceMono <= 0) {
                 self.offlineSinceMono = now;
                 self.graceRoundsCompleted = 0;
-                HKLog(HKStr(@"进入断网重连宽限期（最长 %.0f 秒 / 至少 %d 轮重连）[%@]",
+                HKLog(HKStr(@"进入断网重连宽限期（至少 %.0f 秒 / %d 轮重连，上限 %.0f 秒）[%@]",
                             @"Entering offline reconnect grace period (min %.0fs / %d rounds, cap %.0fs) [%@]"),
                       HK_GRACE_MIN_SECONDS, HK_GRACE_MIN_ROUNDS, HK_GRACE_HARD_CAP_SECONDS, hkTelemetryTag());
             }
